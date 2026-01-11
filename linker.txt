@@ -5,7 +5,7 @@ SoundMainRAM_MixBuffer = 0x3005700;
 SoundMainOverlay = SoundMainRAM_MixBuffer+0x380;
 
 SoundMainRam_NewSoundMain = 0x30045C0;
-pointerToOutputbuffer = 0x8150450;
+//pointerToOutputbuffer = 0x8150450;
 overlayloc = 0x3006B94;
 oldoverlayloc = 0x81D7094;
 soundmainfinished = 0x815046e|1;
@@ -28,7 +28,7 @@ SECTIONS
     }
 	.soundfuncmain overlayloc : AT ( ADDR (.rom) + SIZEOF (.rom) ) ALIGN(4)
    {
-     build/m4a_hq_mixer.o 
+     build/m4a_hq_mixer.o(.text) 
    }
 	PROVIDE(locofsoundmain = LOADADDR(.soundfuncmain));
 	PROVIDE(dumpsize = ( (SIZEOF (.soundfuncmain)>>5<<5)+0x20>>2 | 0x4000000) );

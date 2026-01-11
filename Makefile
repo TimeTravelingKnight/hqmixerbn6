@@ -48,20 +48,22 @@ $(BUILD):
 	@[ -d $@ ] || mkdir -p $@ output
 	
 #---------------------------------------------------------------------------------
-gregrom: $(BUILD) rom
-	
+gregrom: $(BUILD) Linker 
+	$(CC) -nostdlib build/rom.o build/overlay.o build/pointerschange.o build/m4a_hq_mixer.o build/pcminfo.o -T linker.txt -o output/a.elf
+
 	$(OBJCOPY) -O binary -S output/a.elf output/bn6.gba --set-section-flags .pcminfo=alloc --set-section-flags .SoundMainRamPointerThumb=alloc --set-section-flags .SoundMainRamPointer=alloc
 
+falzarrom:$(BUILD) Linker
+	$(CC) -nostdlib build/rom.o build/overlay.o build/pointerschange.o build/m4a_hq_mixer.o build/pcminfo.o -T linkerf.txt -o output/a.elf
 
-rom: Linker
-	$(CC) -nostdlib build/rom.o build/overlay.o build/pointerschange.o build/m4a_hq_mixer.o build/pcminfo.o -T linker.txt -o output/a.elf
+	$(OBJCOPY) -O binary -S output/a.elf output/bn6f.gba --set-section-flags .pcminfo=alloc --set-section-flags .SoundMainRamPointerThumb=alloc --set-section-flags .SoundMainRamPointer=alloc
 
 
 Linker:$(OFILES) 
 	
 	   	
 $(OFILES):%.o: %.s
-	$(CC) $< -nostdlib -c  -o $(DEPSDIR)/$(notdir $@)
+	$(CC) $< -c  -o $(DEPSDIR)/$(notdir $@)
 	
 
 
