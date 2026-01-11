@@ -1,0 +1,54 @@
+pointerToCallSoundMinFunctionInThumb = 0x814F7C8;
+pointerToDumpSoundFunctionIntoIwram = 0x8150444;
+//wramfreespace = 0x202DA00 -0x1040;
+SoundMainRAM_MixBuffer = 0x3005700;
+SoundMainOverlay = SoundMainRAM_MixBuffer+0x380;
+
+SoundMainRam_NewSoundMain = 0x30045C0;
+pointerToOutputbuffer = 0x8150450;
+overlayloc = 0x3006B94;
+oldoverlayloc = 0x81D7094;
+soundmainfinished = 0x815046e|1;
+
+
+
+
+SECTIONS
+{
+	
+       
+     
+  
+    .rom 0x8000000 : {
+
+       *(.rom)
+	
+	
+       
+    }
+	.soundfuncmain overlayloc : AT ( ADDR (.rom) + SIZEOF (.rom) ) ALIGN(4)
+   {
+     build/m4a_hq_mixer.o 
+   }
+	PROVIDE(locofsoundmain = LOADADDR(.soundfuncmain));
+	PROVIDE(dumpsize = ( (SIZEOF (.soundfuncmain)>>5<<5)+0x20>>2 | 0x4000000) );
+	
+	.overlayfixer SoundMainOverlay : AT ( LOADADDR(.soundfuncmain) + SIZEOF (.soundfuncmain) ) 
+	{
+		build/overlay.o(.text)
+		
+	}
+	PROVIDE(overlayfixer = LOADADDR(.overlayfixer));
+	PROVIDE(dumpsize2 = (SIZEOF (.overlayfixer)>>2 | 0x4000000) );
+	
+	
+	. =pointerToCallSoundMinFunctionInThumb;
+    .SoundMainRamPointerThumb : {*(.SoundMainRamPointerThumb)}
+ 
+	. = pointerToDumpSoundFunctionIntoIwram;
+    .SoundMainRamPointer : {*(.SoundMainRamPointer)}
+    
+	 . = 0x800059C; 
+     .pcminfo :{*(.pcminfo)}
+
+}
